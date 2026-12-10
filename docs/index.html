@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="theme-color" content="#0d1016">
+		<title>Project Aftermath</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	width: 100%;
+	height: 100%;
+}
+
+html, body {
+	background-color: #0d1016;
+	color: #eef2f7;
+	overflow: hidden;
+	position: fixed;
+	inset: 0;
+	overscroll-behavior: none;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+#canvas {
+	display: block;
+	width: 100vw;
+	height: 100dvh;
+	touch-action: none;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+/* Loading Splash Overlay */
+#status {
+	position: fixed;
+	inset: 0;
+	background: radial-gradient(circle at 50% 35%, #1d2432 0%, #0b0e14 78%);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 14px;
+	padding: 24px;
+	z-index: 40;
+	visibility: hidden;
+}
+
+.brand-tag {
+	font-size: 11px;
+	letter-spacing: 2.2px;
+	text-transform: uppercase;
+	color: #59c8ff;
+	font-weight: 600;
+}
+
+.brand-title {
+	font-size: clamp(26px, 6vw, 44px);
+	font-weight: 800;
+	letter-spacing: 2px;
+	color: #ffae3c;
+	text-align: center;
+	margin: 0;
+	text-shadow: 0 4px 24px rgba(255, 130, 30, 0.35);
+}
+
+.brand-sub {
+	font-size: 13px;
+	color: #a8b5c8;
+	text-align: center;
+	max-width: 420px;
+	margin: 0;
+}
+
+.progress-wrap {
+	width: min(360px, 82vw);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.progress-track {
+	width: 100%;
+	height: 10px;
+	background: rgba(255, 255, 255, 0.10);
+	border: 1px solid rgba(255, 174, 60, 0.35);
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+#progress-fill {
+	height: 100%;
+	width: 6%;
+	background: linear-gradient(90deg, #ff6a1a 0%, #ffbe42 100%);
+	border-radius: 999px;
+	transition: width 0.14s ease-out;
+}
+
+#progress-label {
+	font-size: 12px;
+	color: #cbd5e1;
+	text-align: center;
+}
+
+#status-notice {
+	display: none;
+	background-color: #4a232b;
+	border-radius: 10px;
+	border: 1px solid #d9534f;
+	color: #f8e2e2;
+	line-height: 1.4;
+	max-width: 460px;
+	padding: 14px 18px;
+	text-align: center;
+	font-size: 13px;
+}
+
+/* Portrait Rotate Hint (Mobile Only) */
+#rotate-hint {
+	position: fixed;
+	bottom: 14px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgba(12, 16, 24, 0.90);
+	border: 1px solid rgba(255, 174, 60, 0.65);
+	color: #ffcf7a;
+	padding: 8px 14px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	display: none;
+	align-items: center;
+	gap: 10px;
+	z-index: 35;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+	white-space: nowrap;
+}
+
+#rotate-hint button {
+	background: rgba(255, 174, 60, 0.22);
+	border: 1px solid rgba(255, 174, 60, 0.6);
+	color: #fff;
+	border-radius: 999px;
+	padding: 3px 9px;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+/* Compact Fullscreen Pill for Mobile Browsers */
+#fs-btn {
+	position: fixed;
+	left: 50%;
+	top: 14px;
+	transform: translateX(-50%);
+	z-index: 30;
+	background: rgba(14, 18, 26, 0.78);
+	border: 1px solid rgba(89, 200, 255, 0.55);
+	color: #d7f2ff;
+	border-radius: 8px;
+	padding: 6px 10px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.4px;
+	cursor: pointer;
+	display: none;
+	backdrop-filter: blur(4px);
+}
+
+#fs-btn:active {
+	background: rgba(45, 130, 180, 0.85);
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+	#rotate-hint.active {
+		display: flex;
+	}
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support WebGL2 / HTML5 canvas.
+		</canvas>
+
+		<noscript>
+			JavaScript is required to run Project Aftermath.
+		</noscript>
+
+		<button id="fs-btn" type="button" aria-label="Toggle Fullscreen">FULLSCREEN</button>
+
+		<div id="rotate-hint" class="active">
+			<span>Rotate device to Landscape for best mobile controls</span>
+			<button type="button" id="rotate-dismiss">OK</button>
+		</div>
+
+		<div id="status">
+			<div class="brand-tag">GODOT 4 • WEBGL2 PHYSICS SANDBOX</div>
+			<h1 class="brand-title">PROJECT AFTERMATH</h1>
+			<p class="brand-sub">Loading 3D structural destruction engine, procedural materials, and synthesized audio...</p>
+			<div class="progress-wrap" id="status-progress">
+				<div class="progress-track"><div id="progress-fill"></div></div>
+				<div id="progress-label">Initializing...</div>
+			</div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":201920,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const progressFill = document.getElementById('progress-fill');
+	const progressLabel = document.getElementById('progress-label');
+	const statusNotice = document.getElementById('status-notice');
+	const rotateHint = document.getElementById('rotate-hint');
+	const rotateDismiss = document.getElementById('rotate-dismiss');
+	const fsBtn = document.getElementById('fs-btn');
+
+	if (rotateDismiss) {
+		rotateDismiss.addEventListener('click', function () {
+			rotateHint.classList.remove('active');
+			rotateHint.style.display = 'none';
+		});
+	}
+
+	// Show fullscreen toggle on browsers that support Fullscreen API
+	const canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+	if (canFullscreen && fsBtn) {
+		fsBtn.style.display = 'block';
+		fsBtn.addEventListener('click', function () {
+			const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+			if (!isFs) {
+				const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+				if (req) {
+					Promise.resolve(req.call(document.documentElement)).then(function () {
+						if (screen.orientation && screen.orientation.lock) {
+							screen.orientation.lock('landscape').catch(function () {});
+						}
+					}).catch(function () {});
+				}
+			} else {
+				const ex = document.exitFullscreen || document.webkitExitFullscreen;
+				if (ex) {
+					ex.call(document);
+				}
+			}
+		});
+		const syncFsLabel = function () {
+			const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+			fsBtn.textContent = isFs ? 'EXIT FS' : 'FULLSCREEN';
+		};
+		document.addEventListener('fullscreenchange', syncFsLabel);
+		document.addEventListener('webkitfullscreenchange', syncFsLabel);
+	}
+
+	// Prevent gesture zoom on iOS Safari
+	document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+	document.addEventListener('gesturechange', function (e) { e.preventDefault(); }, { passive: false });
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'flex' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred while starting WebGL2.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		const missingMsg = 'Error\nThe following browser features required to run Project Aftermath are missing:\n';
+		displayFailureNotice(missingMsg + missing.join('\n'));
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					progressFill.style.width = Math.max(6, pct) + '%';
+					progressLabel.textContent = 'Downloading Sandbox... ' + pct + '%';
+				} else {
+					progressFill.style.width = '88%';
+					progressLabel.textContent = 'Starting 3D Physics Engine...';
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>
+
